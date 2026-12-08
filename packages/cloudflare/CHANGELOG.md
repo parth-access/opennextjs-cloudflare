@@ -1,5 +1,23 @@
 # @opennextjs/cloudflare
 
+## 1.20.21
+
+### Patch Changes
+
+- [#1538](https://github.com/opennextjs/opennextjs-cloudflare/pull/1538) [`e6ce9f0`](https://github.com/opennextjs/opennextjs-cloudflare/commit/e6ce9f0c1ac1fcc5c81174f8c52aee167a839751) Thanks [@ahmed-abdelkafi](https://github.com/ahmed-abdelkafi)! - chore: replace the `cloudflare` SDK with a small fetch helper
+
+  This removes the deprecation warning for `node-domexception` when installing the adapter.
+
+- [#1537](https://github.com/opennextjs/opennextjs-cloudflare/pull/1537) [`039bb22`](https://github.com/opennextjs/opennextjs-cloudflare/commit/039bb221aa8754e078a374d62a42b7e51efbea50) Thanks [@Misyuk-T](https://github.com/Misyuk-T)! - fix: do not delay a failed revalidation of the Durable Object queue until another route's retry
+
+  With the Durable Object queue (`DOQueueHandler`), a failed revalidation was not retried at its own retry time when an alarm for another route's longer backoff was already set: it waited for that alarm. The alarm is now moved earlier when needed, and an overdue route (one that becomes due while the alarm retries other routes, or one restored after a restart) is retried right away instead of waiting an extra retry interval. The alarm also no longer retries the earliest route that is not due yet. That early retry ignored the route's backoff and counted toward `maxRetries` when it failed.
+
+- [#1532](https://github.com/opennextjs/opennextjs-cloudflare/pull/1532) [`ef347b5`](https://github.com/opennextjs/opennextjs-cloudflare/commit/ef347b55bebd3884ab9dc3fa62d0cf63129c2184) Thanks [@artunerol](https://github.com/artunerol)! - fix: prevent concurrent `"use cache"` requests from hanging on Next.js 16.3+
+
+  Since Next.js 16.3, a request that misses a `"use cache"` entry while another request is filling it waits for that fill, including its cache write. On Workers, that I/O belongs to the first request: once the first request ends, the waiting requests can hang ("The Workers runtime canceled this request because it detected that your Worker's code had hung" / "This promise was created by a request that has since ended") or only render the Suspense fallback.
+
+  Requests no longer wait on each other: when several requests miss the same entry at the same time, each one now runs the cached function and writes the entry, as before Next.js 16.3. Deduplication within a single request is unchanged.
+
 ## 1.20.20
 
 ### Patch Changes
